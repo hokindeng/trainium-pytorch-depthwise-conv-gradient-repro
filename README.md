@@ -20,7 +20,7 @@ With batch 16 the output is right and the weight gradient is off by 42%. With ba
 
 This is eager mode. Wrapping the layer in `torch.compile(backend="neuron")` gives the same wrong numbers to three digits for the four shapes we tried, and `NEURON_COMPILER_OPT_LEVEL=-O2` / `-O3` does not change them.
 
-A scan of 13,097 depthwise shapes (kernels 3, 5, 7, 9; 2 to 768 channels; maps up to 112; batch 1 to 64) found 168 with a wrong result, all with 3 to 24 channels and maps between 11 and 31, in bands that depend on the kernel, the channel count and the batch size ([table](https://github.com/hokindeng/trainium-pytorch-depthwise-conv-gradient-repro/blob/main/results/scan.md)). Some of them:
+A scan of 29,703 depthwise shapes (kernels 3, 5, 7, 9; 2 to 768 channels; maps up to 112; batch 1 to 64) found 242 with a wrong result, all with 3 to 24 channels and maps between 8 and 31, in bands that depend on the kernel, the channel count and the batch size ([table](https://github.com/hokindeng/trainium-pytorch-depthwise-conv-gradient-repro/blob/main/results/scan.md)). Some of them:
 
 | kernel | channels | batch | maps (H = W) with a wrong gradient | relative difference |
 |---|---|---|---|---|
@@ -29,8 +29,8 @@ A scan of 13,097 depthwise shapes (kernels 3, 5, 7, 9; 2 to 768 channels; maps u
 | 5 | 16 | 16 | 22-25 | 40% to 41% |
 | 5 | 18 | 16 | 26-27 | 50% |
 | 5 | 3 | 4 | 18-21 | 1.6% to 2.2% |
-| 3 | 6 | 1 | 29-31 | 1.3% to 1.7% |
-| 7 | 12 | 1 | 27-31 | 2.0% to 2.9% |
+| 3 | 6 | 1 | 29-31 | 1.4% to 1.8% |
+| 7 | 12 | 1 | 27-31 | 2.1% to 3.0% |
 
 No shape with 32 or more channels and none of the 210 `groups=1` shapes was wrong. Three whole backbones from timm (`mobilenetv3_small_100`, `efficientnet_b0`, `convnext_atto`; batch 8, 224x224) match CPU. In the same scan a few neighbouring shapes stop with a compiler error in the backward pass instead; that is [aws-neuron/torch-neuronx#1080](https://github.com/aws-neuron/torch-neuronx/issues/1080).
 
